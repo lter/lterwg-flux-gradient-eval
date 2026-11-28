@@ -105,7 +105,7 @@ For new runs (`run.tag` other than `_AA_AW`), the script writes the EDI data tab
 - one CSV per site: `NEON_GradientFlux_EDI<period>/{SITE}/{SITE}_GF_ENSEMBLE_30min.csv`;
 - a column description table: `Metadata_table_GF_ENSEMBLE.csv`.
 
-The CSV lists **every half-hour** from the first to the last value of each site, with start and end times in UTC and local time (UTC is the unique key; local time repeats at the end of daylight saving time). `FG_ENSEMBLE_FLAG` is `ok` (two or more pairs), `single_pair`, or `no_reliable_GF` (flux NA, `FG_ENSEMBLE_NPAIRS` = 0). Nothing is gap filled. `EC_mean` is the EC interpolated to the contributing samples; `EC_30min` is NEON's own 30-min turbulent flux (quality flag 0), filled where the extracted `SITE_30min.Rdata` files exist (`ec30.dirs`; all sites for Jul 2024–Aug 2026, only ABBY for 2021–24 unless those are re-extracted). Set `write.edi.ensemble` / `edi.ensemble.dir` to override.
+The CSV lists **every half-hour** from the first to the last value of each site, with start and end times in UTC and local time (UTC is the unique key; local time repeats at the end of daylight saving time). `FG_ENSEMBLE_FLAG` is `ok` (two or more pairs), `single_pair`, or `no_reliable_GF` (flux NA, `FG_ENSEMBLE_NPAIRS` = 0). Nothing is gap-filled. `EC_mean` is the EC interpolated to the contributing samples; `EC_30min` is NEON's own 30-min turbulent flux (quality flag 0), filled where the extracted `SITE_30min.Rdata` files exist (`ec30.dirs`; all sites for Jul 2024–Aug 2026, only ABBY for 2021–24 unless those are re-extracted). Set `write.edi.ensemble` / `edi.ensemble.dir` to override.
 
 `FG_ENSEMBLE_SD` ranks uncertainty well: errors against EC grow with it, Spearman 0.43 (CO2) and 0.56 (H2O). It is not a calibrated interval. EC lies within ±1 SD in 42–48% and within ±2 SD in 66–70% of windows (published 2021–2026 run).
 
@@ -117,7 +117,7 @@ EDI limits file sizes, so the v3b release is submitted as **two packages**: an o
 - `NEON_GradientFlux_EDI_202108_202406_v3b/` (original)
 - `NEON_GradientFlux_EDI_202407_202608_v3b/` (temporal update)
 
-Each holds that period's per-site flux, ensemble and storage files plus every non-flux table (the same copy in both, except `Site_ConcentrationProfiles.csv`, which is built from that period's samples). The cut is 2024-07-01 00:00 UTC: 9-min rows go by `timeMid` (the UTC midpoint of the paired samples, the time EC was interpolated to; `match_time` where `timeMid` is missing), ensemble rows by `time_start_utc`, storage rows by `time_halfhour`. The combined `NEON_GradientFlux_EDI_2021_2026_v3b/` is the source of the split and is not submitted.
+Each holds that period's per-site flux, ensemble, and storage files plus every non-flux table (the same copy in both, except `Site_ConcentrationProfiles.csv`, which is built from that period's samples). The cut is 2024-07-01 00:00 UTC: 9-min rows go by `timeMid` (the UTC midpoint of the paired samples, the time EC was interpolated to; `match_time` where `timeMid` is missing), ensemble rows by `time_start_utc`, storage rows by `time_halfhour`. The combined `NEON_GradientFlux_EDI_2021_2026_v3b/` is the source of the split and is not submitted.
 
 Split (Bouchet, from the FluxGradient folder; scripts and logs in `EDI_split_v3b/`, copies in `workflows/EDI_release/`):
 1. `sbatch --array=1-47%24 EDI_split_v3b/run_split_v3b.sh` → `split_period_v3b.py SITE` (MBR/AE/WP 9-min and ensemble files; per-file row counts and md5s in `EDI_split_v3b/logs/{SITE}.tsv`).
@@ -157,10 +157,10 @@ the same code. All outputs carry the tag, so the published `_AA_AW_2021_2026` re
 - **Canopy height** everywhere in the manuscript is the NEON AOP lidar canopy-height-model mean in the tower area (`CanopyHeight = coalesce(CHM.mean, canopyHeight_m)`; NEON site value at DCFS, KONA, LAJA and TREE, which have no lidar summary; 0.03–37.9 m). The canopy classes (AA/AW/WW) always used it; the plots and rankings that used the NEON metadata height now use it too: `flow.attr.map.R` (Fig. 1), `flow.flux.ensemble._V1R.R` (ensemble CCC vs canopy height), `flow.results.delta_z_site_slopes.R` and `flow.results.delta_z_site_rankings_all_canopy.R` (and the slope-vs-height plots that read their output). These reproduce the 29 Oct 2026 lidar comparison (`run_logs/lidar_height_20261029`: slope vs hc R² 0.18 CO2, 0.25 H2O).
 - **Spike evaluation** bins stability by the pair's (z − d)/L (`flow.evaluation.spike_eval.R`).
 - **Review aggregates** (`flow.supplement_review.R`) are tagged by run and rebuilt automatically when missing (~1 h on the first run).
-- **Paths:** scripts use `DirRepo.eval` (this repository) and `localdir` (data folder) instead of hard-coded Dropbox and server paths. The batch takes them from the environment variables `FG_EVAL_REPO` and `FG_ROOT` (defaults: the Dropbox repo and `/Volumes/MaloneLab/Research/FluxGradient`), so the same code runs on the Mac and on Bouchet. All RData names use the `.RData` extension (Linux is case sensitive). `flow.flux.counts.R` now writes `flow.flux.counts<run.tag>.RData` (was untagged).
+- **Paths:** scripts use `DirRepo.eval` (this repository) and `localdir` (data folder) instead of hard-coded Dropbox and server paths. The batch takes them from the environment variables `FG_EVAL_REPO` and `FG_ROOT` (defaults: the Dropbox repo and `/Volumes/MaloneLab/Research/FluxGradient`), so the same code runs on the Mac and on Bouchet. All RData names use the `.RData` extension (Linux is case-sensitive). `flow.flux.counts.R` now writes `flow.flux.counts<run.tag>.RData` (was untagged).
 - **New checks:** `flow.evaluation.canopy_height_sensitivity.R`, `flow.evaluation.rmse_definition_check.R`, and `flow.ec.filter.selection.R` (EC representativeness under SNR filtering, issue #5, PR #6).
 
-Known limitation: the stability corrections of the flux calculation (φh, Eqs. 4–5 of the paper) were derived for roughly −5 < ζ < 0 and 0 ≤ ζ < 1. That is their range of validity, not a filter; they are applied to all values (< 0.2 % of filtered AE and < 0.4 % of WP values were outside it in the v3b run).
+Known limitation: the stability corrections of the flux calculation (φh, Eqs. 4–5 of the paper) were derived for roughly −5 < ζ < 0 and 0 ≤ ζ < 1. That is their range of validity, not a filter; they apply to all values (< 0.2% of filtered AE and < 0.4% of WP values were outside it in the v3b run).
 
 ## Reproducing the revised manuscript (essd-2026-413)
 
@@ -255,7 +255,11 @@ Both scripts are sourced at the end of `flow.evaluation.batch_V1.R` and use the 
 
 ## Supplementary Resources
 
-LTER Scientific Computing Team [website](https://lter.github.io/scicomp/) & NCEAS' [Resources for Working Groups](https://www.nceas.ucsb.edu/working-group-resources)
+LTER Scientific Computing Team [website](https://lter.github.io/scicomp/) & NCEAS' [Resources for Working Groups]
+(https://www.nceas.ucsb.edu/working-group-resources)
+
+## Data Citation
+Malone, S.L., A.R. Desai, J.D. Gewirtzman, C. Rey-Sanchez, S.A. Jurado, K.B. Delwiche, A. Chen, D.E. Reed, C.R. Florian, C.S. Sturtevant, J.H. Matthes, and R. Commane. 2026. Benchmark dataset for comparing eddy covariance measurements and gradient flux calculations across 47 National Ecological Observatory Network (NEON) flux towers, August 2021 - August 2026 ver 3. Environmental Data Initiative. https://doi.org/10.6073/pasta/0d3b37045263dd7f4aa2d61d33dda33e (Accessed 2026-11-28).
 
 ## Manuscript map: figures and tables (v3b run)
 
