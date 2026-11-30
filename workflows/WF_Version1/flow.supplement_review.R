@@ -217,10 +217,17 @@ print(zs[, .(sites = .N, median_amplitude_pct = median(seasonal_amplitude_pct), 
              median_aero_over_lidar = median(z_aero_over_lidar))])
 fwrite(zs, file.path(rev.dir, paste0("REVIEW_R6_canopy_height_variability", run.tag, ".csv")))
 mclim <- Z[, .(z = median(z_veg_aero)), by = .(Site, month)][zs[, .(Site, z_aero_median, hc)], on = "Site"]
-pR6 <- ggplot(mclim, aes(month, z / z_aero_median, group = Site, colour = hc < 5)) + geom_line(alpha = 0.6) +
-  scale_colour_manual(values = c("TRUE" = "#E69F00", "FALSE" = "#3B5BA5"), labels = c("TRUE" = "hc < 5 m", "FALSE" = "hc >= 5 m"), name = NULL) +
-  scale_x_continuous(breaks = 1:12) + labs(x = "Month", y = "Aerodynamic canopy height / site median") + th
-ggsave(file.path(fig.dir, paste0("REVIEW_R6_canopy_height_seasonal", run.tag, ".png")), pR6, width = 6.5, height = 4, dpi = 250, bg = "white")
+# Short and tall canopies in separate panels, each with its own y-axis, so the smaller
+# seasonal variation of the tall canopies (hc >= 5 m) is visible
+mclim[, canopy := factor(fifelse(hc < 5, "(a) hc < 5 m", "(b) hc \u2265 5 m"), levels = c("(a) hc < 5 m", "(b) hc \u2265 5 m"))]
+pR6 <- ggplot(mclim[!is.na(hc)], aes(month, z / z_aero_median, group = Site, colour = canopy)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_line(alpha = 0.6) +
+  facet_wrap(~ canopy, ncol = 1, scales = "free_y") +
+  scale_colour_manual(values = c("#E69F00", "#3B5BA5"), guide = "none") +
+  scale_x_continuous(breaks = 1:12) + labs(x = "Month", y = "Aerodynamic canopy height / site median") + th +
+  theme(strip.text = element_text(hjust = 0, face = "bold"))
+ggsave(file.path(fig.dir, paste0("REVIEW_R6_canopy_height_seasonal", run.tag, ".png")), pR6, width = 6.5, height = 6, dpi = 250, bg = "white")
 
 # R7. Flux ranges: unfiltered, filtered (before despike), filtered + despiked --------------
 filt <- rbindlist(lapply(c("MBR","AE","WP"), function(m) {

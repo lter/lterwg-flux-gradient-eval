@@ -362,7 +362,7 @@ make_panelG <- function() {
                                  H2O = expression(H[2]*O)))  +
     coord_cartesian(ylim = c(0, ymax)) +
     labs(title = "(f)",
-         x = NULL, y = "Filtered GF values (largest pair per site)", fill = NULL) +
+         x = NULL, y = "Filtered GF values", fill = NULL) +
     base_theme +
     theme(legend.position = 'none',
           legend.background = element_blank(),

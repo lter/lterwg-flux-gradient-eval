@@ -361,8 +361,12 @@ plot.overlap.2 <- SITE_DATA_FLUX_COUNTS_Overlap_Long_summary %>%
          legend.position = "none")+ ylab("")
 
 
-final.overlap.plot <- ggarrange(plot.overlap.1, plot.overlap.2, 
-          ncol=1, nrow=2, heights = c(3, 0.5), labels=c("(a)", "(b)"))
+# Panel tags drawn by patchwork sit outside the plot area (ggarrange labels overlapped the y-axis text)
+library(patchwork)
+final.overlap.plot <- plot.overlap.1 / plot.overlap.2 +
+  plot_layout(heights = c(3, 0.5)) +
+  plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")") &
+  theme(plot.tag = element_text(face = "bold", size = 14))
 
 
 ggsave(paste0(DirRepo.eval, "/Figures/WF_Version1/Counts_Fluxes_Overlap", run.tag, ".png"), plot = final.overlap.plot, width = 6, height = 7, units = "in")

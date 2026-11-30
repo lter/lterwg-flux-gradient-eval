@@ -185,6 +185,20 @@ build_rshp_threshold_summary <- function(threshold_row, canopy_data, pair_fn) {
 
   fg_ec_metrics <- build_fg_ec_threshold_metrics(canopy_data = canopy_data, ccc_cutoff = ccc_cutoff)
 
+  # Pair counts come from the distinct sampling-height pairs (site x gas x approach x pair).
+  # val.SHP.long has one row per pair comparison, so counting after the join below
+  # counted each pair many times (and a different number of times at each threshold).
+  pair_counts <- canopy.sub %>%
+    filter(!is.na(CCC.EC)) %>%
+    distinct(Site, Approach, gas, dLevelsAminusB, CCC.EC) %>%
+    reframe(
+      .by = gas,
+      n_pairs = n(),
+      n_rshp = sum(CCC.EC >= ccc_cutoff),
+      prop_rshp = mean(CCC.EC >= ccc_cutoff),
+      mean_ccc_ec = mean(CCC.EC)
+    )
+
   val.SHP.long %>%
     full_join(canopy.sub, by = c("Site", "Approach", "gas", "dLevelsAminusB")) %>%
     mutate(Good.CCC = case_when(CCC.EC >= ccc_cutoff ~ 1, CCC.EC < ccc_cutoff ~ 0) %>% as.factor()) %>%
@@ -197,12 +211,9 @@ build_rshp_threshold_summary <- function(threshold_row, canopy_data, pair_fn) {
       daily_sign_agreement = threshold_row$daily_sign_agreement[[1]],
       mean_flux_bias_tolerance = threshold_row$mean_flux_bias_tolerance[[1]],
       diel_shape_retention = threshold_row$diel_shape_retention[[1]],
-      n_pairs = sum(!is.na(CCC.EC)),
-      n_rshp = sum(as.numeric(as.character(Good.CCC)), na.rm = TRUE),
-      prop_rshp = mean(as.numeric(as.character(Good.CCC)), na.rm = TRUE),
-      mean_ccc_ec = mean(CCC.EC, na.rm = TRUE),
       mean_ccc_gf = mean(CCC.GF, na.rm = TRUE)
     ) %>%
+    left_join(pair_counts, by = "gas") %>%
     left_join(fg_ec_metrics, by = "gas")
 }
 

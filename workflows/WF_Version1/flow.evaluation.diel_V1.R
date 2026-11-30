@@ -265,22 +265,25 @@ Subset.plot.h2o <- ENSEMBLE_DIELS  %>% filter( site %in% sites.sub, gas =='H2O')
   geom_line(aes(x = Hour , y = EC, col=season), linetype="dashed") +
   geom_line(aes(x = Hour , y = FG, col=season)) +
   scale_colour_discrete_qualitative(palette = "Harmonic") +
-  theme_bw() + facet_wrap(~ gas + site, , scales = "free_y")+ 
+  theme_bw() + facet_wrap(~ gas + site, scales = "free_y") + 
   theme(legend.position = "top", 
         strip.background = element_rect(fill = "transparent", linewidth = 0.5),
-        legend.title = element_blank()) + ylab(expression(paste( "Ecosystem Flux (g m"^-2, " h"^-1, ")")))
+        legend.title = element_blank(), legend.margin = margin(0, 0, 0, 0)) +
+  ylab(expression(paste( "Flux (g m"^-2, " h"^-1, ")"))) + xlab(NULL)
 
+# H2O (legend, no x title) and CO2 (x title, no legend) are saved at the same size so their panels match when stacked in Fig. 8
 ggsave(paste0(DirRepo.eval, "/Figures/WF_Version1/DIEL_PLOTS_SEASON", run.tag, "_SUBSET.png"), 
-       plot = Subset.plot.h2o, width = 4, height =4, units = "in")
+       plot = Subset.plot.h2o, width = 4, height =2, units = "in")
 
 Subset.plot.co2 <- ENSEMBLE_DIELS  %>% filter( site %in% sites.sub, gas =='CO2') %>%   ggplot()+ 
   geom_line(aes(x = Hour , y = EC, col=season), linetype="dashed") +
   geom_line(aes(x = Hour , y = FG, col=season)) +
   scale_colour_discrete_qualitative(palette = "Harmonic") +
-  theme_bw() + facet_wrap(~ gas + site, , scales = "free_y")+ 
+  theme_bw() + facet_wrap(~ gas + site, scales = "free_y") + 
   theme(legend.position = "none", 
         strip.background = element_rect(fill = "transparent", linewidth = 0.5),
-        legend.title = element_blank()) + ylab(expression(paste( "Ecosystem Flux (g m"^-2, " h"^-1, ")")))
+        legend.title = element_blank()) +
+  ylab(expression(paste( "Flux (g m"^-2, " h"^-1, ")")))
 
 ggsave(paste0(DirRepo.eval, "/Figures/WF_Version1/DIEL_PLOTS_SEASON", run.tag, "_SUBSET2.png"), 
        plot = Subset.plot.co2, width = 4, height =2, units = "in")

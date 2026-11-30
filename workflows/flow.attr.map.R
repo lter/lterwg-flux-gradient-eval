@@ -38,8 +38,9 @@ canopy.Ht <- canopy %>% reframe( .by= Site,
 canopy.Ht$canopyHeight_m %>% range
 
 plot.tower.counts <- ggplot(data=site.att.sf, aes(x=EcoType)) +
-  geom_bar(stat="count", width=0.7, fill='grey50') + theme_bw() + ylab('Towers') +
-  xlab('') + scale_y_continuous(breaks = scales::breaks_pretty(n = 5)) 
+  geom_bar(stat="count", width=0.7, fill='black') + theme_bw() + ylab('Towers') +
+  xlab('') + scale_y_continuous(breaks = scales::breaks_pretty(n = 5)) +
+  theme(axis.text.x = element_text(size = 8))
 
 site.att.sf.ht <- site.att.sf %>% left_join(canopy.Ht, by = 'Site')
 
@@ -50,7 +51,7 @@ library(colorspace)
 plot.map <- ggplot() + geom_sf(data = N.America) + 
   geom_sf(data = site.att.sf.ht,  aes( color = canopyHeight_m )) + 
   theme_bw() + 
-  scale_color_continuous_sequential(palette = "Viridis", begin = 0.15, end = 0.9, name="Canopy Height (m)" ) +
+  scale_color_continuous_sequential(palette = "Viridis", begin = 0.15, end = 0.9, name="Mean Canopy Height (m)" ) +
   theme(legend.position="top")
   
 library(ggpubr)
@@ -75,14 +76,17 @@ plot.canopy <-  ggplot(data= canopy.summary.lter) +
             hjust = -0.7, vjust = -0.1, size=2, fontface=2) +
   geom_point( data= canopy.summary, aes(x= canopyHeight_m, y = TopRugosity, col = SDSDH.mean )) +
     scale_color_continuous_sequential(palette = "Plasma", begin = 0.15, end = 0.9) +
-  ylab("Rugosity") + xlab("Height (m)") +   
-  theme(legend.position = "top") + labs(color = "Height Variance")  + theme_bw()
+  ylab("Rugosity") + xlab("Mean Canopy Height (m)") +   
+  labs(color = "Height Variance")  + theme_bw() + theme(legend.position = "top")
 
 
-top.plot <- ggarrange(plot.map, labels="(a)", ncol=1)
-bottom.plot <-ggarrange( plot.canopy,plot.tower.counts, common.legend=T,  labels=c("(b)", "(c)"), ncol=2)
+# Panel (b) is intentionally left blank: space for a conceptual drawing added after export
+library(patchwork)
+plot.drawing <- ggplot() + theme_void()
 
-final.plot <- ggarrange(top.plot , bottom.plot, ncol=1)
+final.plot <- (plot.map + plot.drawing) / (plot.canopy + plot.tower.counts) +
+  plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")") &
+  theme(plot.tag = element_text(face = "bold", size = 14))
 
 ggsave(paste0(DirRepo.eval, "/Figures/Map_plot", run.tag, ".png"), plot = final.plot, width = 7.6, height = 7, units = "in", bg = "white")
 

@@ -105,37 +105,28 @@ SITES_One2One_canopy.subH2O <- SITES_One2One %>% filter(gas=="H2O")
    theme_bw()+ theme(legend.position="none")+ ylab("CCC")
  
 
-evaluation.ccc.plot <-  ggarrange(  plot.pairwise.co2.approach ,
-                                    plot.pairwise.h2o.approach ,
-                                    plot.pairwise.co2.canopy ,
-                                    plot.pairwise.h2o.canopy ,  
-                          
-                                    
-                                    ncol=2, nrow=2, common.legend = FALSE,
-                                    labels = c("(a)", "(b)", "(c)", "(d)"))
- 
- 
-evaluation.ccc.plot
-
 library(ggridges)
 
-ggridges.co2 <- SITES_One2One %>% filter(gas=="CO2") %>% ggplot( aes(x = CCC, y = Canopy_L1, fill = Approach)) + geom_density_ridges(alpha=0.5) + theme_ridges() +
+ggridges.co2 <- SITES_One2One %>% filter(gas=="CO2") %>% ggplot( aes(x = CCC, y = Canopy_L1, fill = Approach)) + geom_density_ridges(alpha=0.5) + theme_ridges(font_size = 11, center_axis_labels = TRUE) +
   theme(legend.position = "none") +
   scale_fill_manual(name = "Approach",
                     values= approach_colors,
                     labels = c("MBR", "AE", "WP")) + ylab("") +xlab("CCC")
 
-ggridges.h2o <- SITES_One2One %>% filter(gas=="H2O") %>% ggplot( aes(x = CCC, y = Canopy_L1, fill = Approach)) + geom_density_ridges(alpha=0.5) + theme_ridges() +
+ggridges.h2o <- SITES_One2One %>% filter(gas=="H2O") %>% ggplot( aes(x = CCC, y = Canopy_L1, fill = Approach)) + geom_density_ridges(alpha=0.5) + theme_ridges(font_size = 11, center_axis_labels = TRUE) +
   theme(legend.position = "none") +
   scale_fill_manual(name = "Approach",
                     values= approach_colors,
                     labels = c("MBR", "AE", "WP")) + ylab("") +xlab("CCC")
 
-evaluation.ggridges <-  ggarrange( ggridges.co2, ggridges.h2o,ncol=2,
-                                    labels = c("(e)", "(f)"))
-
-
-final.eval.ccc.plot <- ggarrange( evaluation.ccc.plot, evaluation.ggridges , ncol=1)
+# Panel tags drawn by patchwork sit outside the plot area (ggarrange labels overlapped the y-axis)
+library(patchwork)
+final.eval.ccc.plot <- (plot.pairwise.co2.approach + plot.pairwise.h2o.approach) /
+  (plot.pairwise.co2.canopy + plot.pairwise.h2o.canopy) /
+  (ggridges.co2 + ggridges.h2o) +
+  plot_layout(heights = c(1, 1, 1.6)) +
+  plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")") &
+  theme(plot.tag = element_text(face = "bold", size = 12))
 
 final.eval.ccc.plot 
 
