@@ -29,8 +29,9 @@ lterwg-flux-gradient-eval/
 ├── workflows/review_tests/  # Tests behind decisions in the revision (SE-based SNR, CH4 pair rule)
 ├── hpc/bouchet_v3b/         # Slurm/run scripts used for the v3b run on Yale's Bouchet cluster
 ├── tests/                   # Unit tests (Rscript tests/<file>.R)
+├── deprecated/              # Workflows and functions no longer used (kept for reference)
 │
-└── aop/             # Preparation of AOP, canopy diversity, and caopy information data
+└── aop/             # Preparation of AOP, canopy diversity, and canopy information data
     ├── flow.NEONAOP.EVI.Download.R
     ├── flow_AOP_FormatLayers.R
     ├── flow.AOP.viz.R
@@ -151,7 +152,7 @@ For the second attempt at EDI submission, the combined 2021-2026 flux files were
 The fluxes were calculated with `lterwg-flux-gradient/workflows/WorkFlow_rerun_2021_2026_v3.R` (see that README for the flux
 changes) on Bouchet, 26–27 Oct 2026 (`hpc/bouchet_v3b/`). "v3b" is the version 3 code run there; `_v3` was the first test run of
 the same code. All outputs carry the tag, so the published `_AA_AW_2021_2026` results are kept for comparison. Changes in this repository:
-- **Pair RMSE** is the direct GF − EC difference (`calc.One2One.CCC_testing.R`, `calc.One2One.CCC_V2.R`; issue #1, PR #3).
+- **Pair RMSE** is the direct GF − EC difference (`calc.One2One.CCC_testing.R`, the version the pipeline loads despite its name; issue #1, PR #3).
 - **Diel curves** are in g m⁻² h⁻¹ (3600 s; was 1800 s, so daily totals and absolute diel values were half; correlations, slopes, relative biases and signs are unaffected) (`calc.diel.R`; issue #2, PR #4). CH4 diel conversion corrected to g C per hour (PR #7).
 - **Half-hour assignment** by sampling midpoint everywhere half-hours are formed (ensemble, Table 5 comparison, RSHP threshold sensitivity, `calc_validation.R`, EC filter diagnostic). The v3b run fixed two bugs here: a `%>%` inside a comment in `calc_validation.R`, and `flow.evaluation.sitelist_FILTER.R` now keeps `timeEnd_A`/`timeBgn_B`, which the midpoint needs.
 - **Canopy height** everywhere in the manuscript is the NEON AOP lidar canopy-height-model mean in the tower area (`CanopyHeight = coalesce(CHM.mean, canopyHeight_m)`; NEON site value at DCFS, KONA, LAJA and TREE, which have no lidar summary; 0.03–37.9 m). The canopy classes (AA/AW/WW) always used it; the plots and rankings that used the NEON metadata height now use it too: `flow.attr.map.R` (Fig. 1), `flow.flux.ensemble._V1R.R` (ensemble CCC vs canopy height), `flow.results.delta_z_site_slopes.R` and `flow.results.delta_z_site_rankings_all_canopy.R` (and the slope-vs-height plots that read their output). These reproduce the 29 Oct 2026 lidar comparison (`run_logs/lidar_height_20261029`: slope vs hc R² 0.18 CO2, 0.25 H2O).
@@ -167,9 +168,9 @@ Known limitation: the stability corrections of the flux calculation (φh, Eqs. 4
 1. **Fluxes** (`lterwg-flux-gradient`): `workflows/WorkFlow_rerun_2021_2026_v3.R`, one Slurm task per site (`hpc/bouchet_v3b/run_array_v3b.sh` → `run_site_v3b.sh`; `validate_sites_v3b.R` checks each site). Writes `NEON_GradientFlux_Data_2021_2026_v3b/{SITE}/{SITE}_Evaluation.RData` and the EDI 9-min CSVs.
 2. **Evaluation** (this repository): `workflows/flow.evaluation.batch_V1.R` (`hpc/bouchet_v3b/run_evaluation_v3b.sh`; 128 GB, ~1 day). Writes the filtered data, CCC tables, ensemble, diel curves, every figure and table, and the in-text numbers (step 5).
 3. **EC representativeness of the filters** (issue #5; Sects. 2.5, 3.4): `Rscript hpc/bouchet_v3b/ec_filter_selection_v3b_run.R hpc/bouchet_v3b/ec_filter_config_v3b.R` from the repository root (`run_ecfilter_v3b.sh`). Writes `EC_filter_selection_v3b/{SITE}_{hourly,daily,unmatched}.csv`.
-4. **Tests behind decisions in the revision** (`workflows/review_tests/SNR_SE_v3b/`): `run_snrse_v3b.sh` (SE-based vs SD-based SNR; kept the SD rule, Sect. 2.5 limitation), `run_ensemble_v3b.sh` (ensemble under both rules) and `run_ch4method_v3b.sh` (CH4 pair rule: CO2-reliable pairs, AA-MBR fallback; Appendix C.5, Supplement S2.5, Table S5b). Outputs in `SNR_SE_v3b/` (copied to `Results_v3b/SNR_SE_ch4method_tests/` on the server).
+4. **Tests behind decisions in the revision** (`workflows/review_tests/SNR_SE_v3b/`): `run_snrse_v3b.sh` (SE-based vs SD-based SNR; kept the SD rule, Sect. 2.5 limitation), `run_ensemble_v3b.sh` (ensemble under both rules) and `run_ch4method_v3b.sh` (CH4 pair rule: CO2-reliable pairs, AA-MBR fallback; Appendix C.5, Supplement S2.5, Table S5b). Outputs in `SNR_SE_v3b/` (copied to `Results_v3b/SNR_SE_ch4method_tests/` on the server). The folder keeps its own copies of `calc.ensemble.R` and `calc.filter_FG.R` as they were when these tests ran; they are frozen and differ from `functions/`.
 5. **In-text numbers**: `workflows/manuscript/flow.manuscript.numbers.R` (sourced at the end of the batch; run it again after step 3). Writes `Manuscript_numbers/ms_*<run.tag>.txt`; see the table below.
-6. **EDI release tables** (`workflows/EDI_release/`, run from the FluxGradient root with the scripts in `EDI_v3b_scripts/`): `remove_self_pairs_v3b.sh` (drops same-inlet `n_n` rows), `run_profiles_v3b.sh` + `flow.edi.profiles.v3b.R combine` (Site_ConcentrationProfiles.csv), then `flow.edi.metadata.v3b.R` (method and site metadata tables, lidar canopy attributes, sampling-height pairs). Methods text for ezEML and md5s of every output: `EDI_v3b_methods_canopy_height.md`, `README_EDI_v3b_metadata.md`. The matching change to the EDI writer (`edi_drop_self.patch.R`) belongs in `lterwg-flux-gradient/workflows/flow.evaluation.dataframe_EDI.R`.
+6. **EDI release tables** (`workflows/EDI_release/`, run from the FluxGradient root with the scripts in `EDI_v3b_scripts/`): `remove_self_pairs_v3b.sh` (drops same-inlet `n_n` rows), `run_profiles_v3b.sh` + `flow.edi.profiles.v3b.R combine` (Site_ConcentrationProfiles.csv), then `flow.edi.metadata.v3b.R` (method and site metadata tables, lidar canopy attributes, sampling-height pairs). Methods text for ezEML and md5s of every output: `EDI_v3b_methods_canopy_height.md`, `README_EDI_v3b_metadata.md`. The matching change to the EDI writer (`edi_drop_self.patch.R`) has been applied to `lterwg-flux-gradient/workflows/flow.evaluation.dataframe_EDI.R` (`drop.self`).
 
 ### In-text numbers (`workflows/manuscript/`)
 
@@ -197,7 +198,7 @@ These scripts produce the figures, tables and numbers in the manuscript suppleme
 
 The supplement text is kept as a shared document: https://claude.ai/code/artifact/ced0bb70-8e35-4132-860b-67b0f39c4f21 (private until shared). Numbers in it come from the `_AA_AW_2021_2026` run (Aug 2021 – Aug 2026, corrected effective height, Eq. 7 WP, despike k = 6).
 
-Both scripts are sourced at the end of `flow.evaluation.batch_V1.R` and use the same `run.tag` (e.g. `_AA_AW_2021_2026`).
+Both scripts are sourced at the end of `flow.evaluation.batch_V1.R` and use the same `run.tag` (e.g. `_AA_AW_2021_2026_v3b`).
 
 1. `workflows/WF_Version1/flow.evaluation.spike_eval.R` → Supplement S1. Flags gradient-flux spikes with the same rule as `despike_fluxes()` (median ± 6·MAD per site × approach × gas × height pair × day/night × season) and relates them to approach, gas, canopy level (AA/AW) and conditions (SNR, tracer SNR, u*, stability, K, (z − d)/z0) with a case-control logistic model. Outputs `Spike_Eval/SPIKE_*<run.tag>` and `Figures/WF_Version1/SPIKE_*<run.tag>.png`.
 
@@ -263,20 +264,20 @@ Malone, S.L., A.R. Desai, J.D. Gewirtzman, C. Rey-Sanchez, S.A. Jurado, K.B. Del
 
 ## Manuscript map: figures and tables (v3b run)
 
-`flow.evaluation.batch_V1.R` runs all of these in order; figures go to `Figures/WF_Version1/<name><run.tag>.png`. Individual scripts default to `run.tag <- "_AA_AW_2021_2026"` (the published run) when sourced on their own, so set `run.tag <- "_AA_AW_2021_2026_v3b"`, `localdir` and `DirRepo.eval` first. Once the data products (filtered fluxes, `SITES_One2One`, `SITE_DATA_FILTERED_CCC`) exist, only the figure steps need to run. Run in this order (later steps read files written by earlier ones):
+`flow.evaluation.batch_V1.R` runs all of these in order; figures go to `Figures/WF_Version1/<name><run.tag>.png`. Individual scripts default to `run.tag <- "_AA_AW_2021_2026_v3b"` (the manuscript run) when sourced on their own; check that an older `run.tag` is not left in the R session, and set `localdir` and `DirRepo.eval` first if they differ from the defaults. Once the data products (filtered fluxes, `SITES_One2One`, `SITE_DATA_FILTERED_CCC`) exist, only the figure steps need to run. Run in this order (later steps read files written by earlier ones):
 
 | # | Script (`workflows/…`) | Figures / tables |
 |---|---|---|
 | 1 | `WF_Version1/flow.evaluation.GoodDrivers.V2.R` (with `refit.rf <- TRUE`) | Fig 5 `GoodData_plot`, `Model.plot.matrix`; canopy model used by 8–9 |
 | 2 | `WF_Version1/flow.flux.ensemble._V1R.R` | Fig 7 `ENSEMBLE_Eval_Summary_V1`, Figs A15–A16 `ENSEMBLE_Linear_plots_*`; ensemble Rdata + EDI ensemble tables with spread |
-| 3 | `WF_Version1/flow.evaluation.diel_V1.R` | Fig 8 parts (`DIEL_EcoAssessment`, `DIEL_PLOTS_SEASON*_SUBSET*`), Figs A17–A19; `DIEL_SUMMARY_ENSEMBLE_V1` |
+| 3 | `WF_Version1/flow.evaluation.diel_V1.R` | Fig 8 parts (8a `DIEL_EcoAssessment`, `DIEL_PLOTS_SEASON*_SUBSET*`), Figs A17–A19; `DIEL_SUMMARY_ENSEMBLE_V1` |
 | 4 | `WF_Version1/flow.diel.range_table_V1.R` | Table A2 |
 | 5 | `WF_Version1/flow.CCC.VIZ.R` | Fig 3 `final.eval.ccc.plot`, Figs A1–A4 |
-| 6 | `WF_Version1/flow.flux.counts.R` | Figs A5–A7, A8E, A9, A10, A12 |
+| 6 | `WF_Version1/flow.flux.counts.R` | Figs A5–A7, A9, A10, A12 |
 | 7 | `WF_Version1/flow.evaluation.RSHP_threshold_sensitivity_V1.R` | Table A1 |
 | 8 | `WF_Version1/flow.CCC.placement.recommendations.R` | Fig 9 |
 | 9 | `WF_Version1/flow.CCC.drivers.R` | Fig 6, Fig A11 |
-| 10 | `WF_Version1/flow.results.ecotype.R` | Fig A8 A–D |
+| 10 | `WF_Version1/flow.results.ecotype.R` | Fig A8 `Fig_A8_EcoType` (panels a–e, CCC ≥ 0.5); `EcoType_Results` has panels a–d only |
 | 11 | `flow.CCC.results.summary.R` | Fig 4 `CCC_results_summary` |
 | 12 | `WF_Version1/flow.flux.ensemble.compare_V1.R` | Table 5 |
 | 13 | `WF_Version1/flow.flux.distributions.site_density_V1.R` | Figs A13–A14 |
@@ -285,4 +286,11 @@ Malone, S.L., A.R. Desai, J.D. Gewirtzman, C. Rey-Sanchez, S.A. Jurado, K.B. Del
 | 16 | `flow.attr.map.R` | Fig 1 `Map_plot` (lidar canopy height) |
 | 17 | `manuscript/flow.manuscript.numbers.R` | In-text numbers (table above) |
 
-Not produced by code: Fig 2 (workflow diagram) and the assembly of Fig 8 from the step-3 panels. Scripts marked `# LEGACY` at the top of `workflows/` read preprint-era files and are not part of this set.
+Not produced by code: Fig 2 (workflow diagram) and the assembly of Fig 8 from the step-3 panels. Scripts no longer used were moved to `deprecated/` (see below).
+
+## Repository cleanup before the release (November 2026)
+
+- **Removed:** `flow.CCC_VIZ.R` in the root (a binary file, not R code; the script is `workflows/WF_Version1/flow.CCC.VIZ.R`); the outputs of earlier runs in `Figures/WF_Version1/` (`_AA_AW` and `_AA_AW_2021_2026` diel range, diagnostics and missing-reason files, the `delta_z_*_2021_2026` csv files and `CCC_placement_top_quartile_compare_AA_AW_vs_2021_2026.csv`), so only `_v3b` outputs remain; `workflows/flow.CCC.placement.recommendations.R` (older copy of the `WF_Version1/` script). `hpc/bouchet_v3b/workflow-fixes-20261022/` is kept: it records the fixes applied to the v3b run (`prepare_runtime.py` reads it from the server snapshot).
+- **Moved to `deprecated/`** (not called by any workflow): `workflows/flow.compare.fluxes.R`, `flow.evaluation.Q10.R`, `flow.evaluation.approach.R`, `flow.cross.gradient.flag.R`, `flow.evaluation.sitelist.R`, `flow.evaluation_SITELIST.R`, `flow.downloadGoogleDrive.R`, `flow.sendtoGoogleDrive.R`; `functions/Flow.corrections.R`, `calc_bhatt_coefficient.R`, `calc.One2One.CCC_V2.R`.
+- `flow.recreate.evaluation.dataframe_from_EDI.R` is kept only in this repository (the copy in `lterwg-flux-gradient` was older and was removed).
+- Every script defaults to `run.tag <- "_AA_AW_2021_2026_v3b"`.
