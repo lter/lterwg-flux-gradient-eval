@@ -1,4 +1,4 @@
-if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026" # output-name tag; set in flow.evaluation.batch_V1.R ("_AA_AW" = preprint run)
+if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026_v3b" # output-name tag of the manuscript run; set in flow.evaluation.batch_V1.R ("_AA_AW" = preprint run)
 if (!exists("localdir")) localdir <- "/Volumes/MaloneLab/Research/FluxGradient"
 if (!exists("DirRepo.eval")) DirRepo.eval <- "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
 
@@ -16,7 +16,7 @@ load( fs::path(localdir,paste0(paste0("/NEON_GradientFlux_Data_Filter/SITE_DATA_
 source(fs::path(DirRepo.eval,'workflows/flow.igbp.R'))
 
 SITES_One2One_canopy <- SITES_One2One %>% left_join( metadata.igbp, by='Site') %>% 
-  mutate(counter=1) %>% filter(CCC > 0.5, Canopy_L1 != "WW") 
+  mutate(counter=1) %>% filter(CCC >= 0.5, Canopy_L1 != "WW") 
 
 Summary.approach.ecotype <- SITES_One2One_canopy %>% reframe( .by=c(EcoType, gas), 
                                   Total.counter = sum(counter)) %>% 
@@ -64,7 +64,7 @@ Summary.canopyL.ecotype <- SITES_One2One_canopy %>% reframe( .by=c(EcoType, gas)
 
 
  
-RSHP.CCC.ecotype <- SITES_One2One_canopy %>% filter(CCC > 0.5) %>% ggplot() + 
+RSHP.CCC.ecotype <- SITES_One2One_canopy %>% filter(CCC >= 0.5) %>% ggplot() + 
   geom_boxplot( aes(x= EcoType, y= CCC)) + facet_wrap(~gas) + theme_bw() + 
   ylab("CCC (EC)") + xlab("")+
   theme(strip.background = element_rect(fill = 'white'))+
@@ -73,7 +73,7 @@ RSHP.CCC.ecotype <- SITES_One2One_canopy %>% filter(CCC > 0.5) %>% ggplot() +
 
 
 
-total.RSHP <- SITES_One2One_canopy %>% filter(CCC > 0.5) %>% reframe( .by=c(Site, gas), 
+total.RSHP <- SITES_One2One_canopy %>% filter(CCC >= 0.5) %>% reframe( .by=c(Site, gas), 
                                                    Total.RSHP = sum(counter) %>% as.numeric) %>% left_join( SITES_One2One_canopy , by=c("Site", "gas")) %>% 
   reframe( .by=c( EcoType, gas), mean.rshp = mean(Total.RSHP, na.rm = T ),
            sd.rshp_p = sd(Total.RSHP, na.rm = T ) + mean.rshp,

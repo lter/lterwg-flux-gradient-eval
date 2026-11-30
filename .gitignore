@@ -85,3 +85,6 @@ vignettes/*.pdf
 ## Add any folders you’d like to ignore below (with or without the trailing slash)
 # data/
 # graphs/
+
+# R temporary save file
+.RDataTmp

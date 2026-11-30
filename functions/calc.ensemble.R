@@ -31,8 +31,8 @@
 #   e.g. from load.ec30.neon()); written as EC_30min alongside EC_mean.
 #
 # Notes on FG_ENSEMBLE_SD: it ranks uncertainty well but is not a calibrated interval: EC lies within
-# +/- 1 SD in only 42-48% and within +/- 2 SD in 66-70% of windows (2021-2026 run, before the
-# midpoint assignment). Use it as a relative uncertainty flag, not as a confidence interval.
+# +/- 1 SD in only 48-51% and within +/- 2 SD in 72% of windows (v3b run, midpoint assignment;
+# Sect. 2.8 of essd-2026-413). Use it as a relative uncertainty flag, not as a confidence interval.
 # -----------------------------------------------------------------------------
 
 # Start of the half-hour containing the midpoint between the two inlet samples, in site local time.

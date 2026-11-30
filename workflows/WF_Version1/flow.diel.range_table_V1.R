@@ -1,4 +1,4 @@
-if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026" # output-name tag; set in flow.evaluation.batch_V1.R ("_AA_AW" = preprint run)
+if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026_v3b" # output-name tag of the manuscript run; set in flow.evaluation.batch_V1.R ("_AA_AW" = preprint run)
 if (!exists("localdir")) localdir <- "/Volumes/MaloneLab/Research/FluxGradient"
 if (!exists("DirRepo.eval")) DirRepo.eval <- "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
 
@@ -13,14 +13,28 @@ fs::dir_create(output_dir)
 
 season_order <- c("Winter", "Spring", "Summer", "Autumn")
 
-season_summary <- ENSEMBLE_DIELS %>%
-  filter(!is.na(site), !is.na(season)) %>%
-  distinct(site, season) %>%
+# Seasons that have a fitted diel curve, by gas. Season lists the seasons of either gas; where the two
+# gases differ, the gas with fewer seasons is given in brackets, e.g. "Winter, Spring, Summer, Autumn
+# (CO2: Spring, Summer, Autumn)", as in Table A2 of essd-2026-413.
+season_by_gas <- ENSEMBLE_DIELS %>%
+  filter(!is.na(site), !is.na(season), !is.na(gas)) %>%
+  distinct(site, gas, season) %>%
   mutate(season = factor(season, levels = season_order)) %>%
-  arrange(site, season) %>%
+  arrange(site, gas, season) %>%
+  reframe(.by = c(site, gas), seasons = list(as.character(season)))
+season_summary <- season_by_gas %>%
   reframe(
     .by = site,
-    Season = paste(as.character(season), collapse = ", ")
+    Season = {
+      all.s <- season_order[season_order %in% unlist(seasons)]
+      txt <- paste(all.s, collapse = ", ")
+      if (n_distinct(gas) == 2) {
+        part <- vapply(seasons, function(x) length(x) < length(all.s), logical(1))
+        for (j in which(part)) txt <- paste0(txt, " (", gas[j], ": ",
+                                             paste(season_order[season_order %in% seasons[[j]]], collapse = ", "), ")")
+      }
+      txt
+    }
   )
 
 overall_ranges <- ENSEMBLE_DIELS %>%
