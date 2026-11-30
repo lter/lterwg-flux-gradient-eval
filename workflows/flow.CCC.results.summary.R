@@ -18,7 +18,7 @@ suppressPackageStartupMessages({
   library(scales)
 })
 
-if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026" # set in flow.evaluation.batch_V1.R
+if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026_v3b" # set in flow.evaluation.batch_V1.R
 if (!exists("localdir")) localdir <- "/Volumes/MaloneLab/Research/FluxGradient"
 if (!exists("DirRepo.eval")) DirRepo.eval <- "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
 rdata   <- file.path(localdir, "NEON_GradientFlux_Data_Filter", paste0("SITES_One2One", run.tag, ".RData"))

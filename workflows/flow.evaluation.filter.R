@@ -1,5 +1,5 @@
 source(file.path(DirRepo.eval, "functions", "workflow.runtime.R"))
-if (!exists("run.tag")) run.tag <- "_AA_AW" # output-name tag; set in flow.evaluation.batch_V1.R
+if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026_v3b" # output-name tag; set in flow.evaluation.batch_V1.R
 # Filter Gradient Flux Data:
 
 library(lutz)
@@ -21,7 +21,7 @@ for( site in site.list){
   
   
   # Load the files (one SITE_Evaluation.RData per data period in eval.data.dirs; stacked):
-  if (!exists("eval.data.dirs")) eval.data.dirs <- "NEON_GradientFlux_Data"
+  if (!exists("eval.data.dirs")) eval.data.dirs <- "NEON_GradientFlux_Data_2021_2026_v3b"
   period.list <- list(MBR = list(), AE = list(), WP = list())
   for (period.dir in eval.data.dirs) {
     localdir.site <- paste(localdir, "/", period.dir, "/", site, sep = "")
@@ -181,7 +181,7 @@ for( site in site.list){
   # Gradient-flux spike removal (GF only; EC is not used). Drops FG_mean outside
   # median +/- despike.k * MAD within gas x sampling-height pair x day/night x season,
   # computed over all periods loaded above. Set despike.k <- NULL in the batch file to skip.
-  if (!exists("despike.k")) despike.k <- NULL
+  if (!exists("despike.k")) despike.k <- 6   # manuscript setting (median +/- 6 MAD); set NULL to skip
   if (!is.null(despike.k)) {
     MBR_9min_FILTER <- despike_fluxes(MBR_9min_FILTER, k = despike.k)
     AE_9min_FILTER  <- despike_fluxes(AE_9min_FILTER,  k = despike.k)

@@ -1,5 +1,5 @@
 if (!exists("atomic_save", mode = "function")) source(file.path(DirRepo.eval, "functions", "workflow.runtime.R"))
-if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026" # output-name tag; set in flow.evaluation.batch_V1.R ("_AA_AW" = preprint run)
+if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026_v3b" # output-name tag; set in flow.evaluation.batch_V1.R ("_AA_AW" = preprint run)
 if (!exists("localdir")) localdir <- "/Volumes/MaloneLab/Research/FluxGradient"
 if (!exists("DirRepo.eval")) DirRepo.eval <- "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
 
@@ -12,7 +12,7 @@ library(colorspace)
 library(ggpubr)
 library(ggplot2)
 
-DirRepo.eval <-"/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
+if (!exists("DirRepo.eval")) DirRepo.eval <- Sys.getenv("FG_EVAL_REPO", "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval")
 
 source(fs::path(DirRepo.eval, 'functions/calc.One2One.CCC_testing.R'))
 source(fs::path(DirRepo.eval,'workflows/flow.igbp.R'))

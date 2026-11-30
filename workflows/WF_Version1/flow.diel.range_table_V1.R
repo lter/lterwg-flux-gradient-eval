@@ -4,7 +4,7 @@ if (!exists("DirRepo.eval")) DirRepo.eval <- "/Users/sm3466/Library/CloudStorage
 
 library(tidyverse)
 
-DirRepo.eval <- "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
+if (!exists("DirRepo.eval")) DirRepo.eval <- Sys.getenv("FG_EVAL_REPO", "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval")
 input_file <-paste0(localdir, "/NEON_GradientFlux_Ensemble/DIEL_SUMMARY_ENSEMBLE_V1", run.tag, ".RData")
 output_dir <- fs::path(DirRepo.eval, "Figures", "WF_Version1")
 
@@ -13,11 +13,11 @@ fs::dir_create(output_dir)
 
 season_order <- c("Winter", "Spring", "Summer", "Autumn")
 
-# Seasons that have a fitted diel curve, by gas. Season lists the seasons of either gas; where the two
+# Seasons that have a fitted GF diel curve, by gas (EC-only curves do not count). Season lists the seasons of either gas; where the two
 # gases differ, the gas with fewer seasons is given in brackets, e.g. "Winter, Spring, Summer, Autumn
 # (CO2: Spring, Summer, Autumn)", as in Table A2 of essd-2026-413.
 season_by_gas <- ENSEMBLE_DIELS %>%
-  filter(!is.na(site), !is.na(season), !is.na(gas)) %>%
+  filter(!is.na(site), !is.na(season), !is.na(gas), is.finite(FG)) %>%   # seasons with a GF curve
   distinct(site, gas, season) %>%
   mutate(season = factor(season, levels = season_order)) %>%
   arrange(site, gas, season) %>%

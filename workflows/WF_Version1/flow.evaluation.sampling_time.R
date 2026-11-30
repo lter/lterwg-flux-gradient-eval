@@ -15,7 +15,7 @@
 #      apart in the other order), which holds geometry and site fixed
 # -----------------------------------------------------------------------------
 suppressMessages({library(data.table); library(ggplot2); library(ggpubr)})
-if (!exists("run.tag"))  run.tag  <- "_AA_AW_2021_2026"
+if (!exists("run.tag"))  run.tag  <- "_AA_AW_2021_2026_v3b"
 if (!exists("localdir")) localdir <- "/Volumes/MaloneLab/Research/FluxGradient"
 if (!exists("DirRepo.eval")) DirRepo.eval <- "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
 ex.dir  <- file.path(localdir, "Spike_Eval", paste0("extract", sub("^_AA_AW", "", run.tag)))

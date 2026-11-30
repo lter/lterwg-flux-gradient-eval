@@ -1,4 +1,4 @@
-if (!exists("run.tag")) run.tag <- "_AA_AW" # output-name tag; set in flow.evaluation.batch_V1.R
+if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026_v3b" # output-name tag; set in flow.evaluation.batch_V1.R
 # Builds the Filtered dataframe:
 # The file produced does not include CH4!
 

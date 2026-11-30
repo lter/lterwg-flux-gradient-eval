@@ -1,5 +1,5 @@
 if (!exists("atomic_save", mode = "function")) source(file.path(DirRepo.eval, "functions", "workflow.runtime.R"))
-if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026" # output-name tag; set in flow.evaluation.batch_V1.R ("_AA_AW" = preprint run)
+if (!exists("run.tag")) run.tag <- "_AA_AW_2021_2026_v3b" # output-name tag; set in flow.evaluation.batch_V1.R ("_AA_AW" = preprint run)
 if (!exists("localdir")) localdir <- "/Volumes/MaloneLab/Research/FluxGradient"
 if (!exists("DirRepo.eval")) DirRepo.eval <- "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
 
@@ -11,7 +11,7 @@ library(ggpubr)
 library(ggplot2)
 library(colorspace)
 
-DirRepo.eval <- "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
+if (!exists("DirRepo.eval")) DirRepo.eval <- Sys.getenv("FG_EVAL_REPO", "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval")
 
 source(fs::path(DirRepo.eval,'workflows/flow.igbp.R'))
 
@@ -91,6 +91,9 @@ for( site in site.list){
       
       for( i in seasons){
         df.sub <- df %>% filter( season == i)
+        # A season can have an EC curve but no GF curve (GF needs > 36 half-hours with EC); skip it
+        # rather than letting lm() fail, which used to drop every season of this site and gas.
+        if (sum(is.finite(df.sub$FG) & is.finite(df.sub$EC)) < 3) next
         linear.model <- lm(df.sub$FG ~ df.sub$EC) %>% summary 
         summary.sub <- data.frame( season = i, site = site, 
                                    R2 = linear.model$r.squared %>% round(2), gas = df.sub$gas %>% unique)
@@ -203,7 +206,7 @@ DIEL_curve_diagnostics <- bind_rows(lapply(site.list, function(site_name) {
         month %in% c(6, 7, 8) ~ "Summer",
         TRUE ~ "Autumn"
       ),
-      complete_pair = !is.na(FG_ENSEMBLE) & !is.na(EC_mean)
+      complete_pair = !is.na(FG_ENSEMBLE) & !is.na(EC_mean)   # the rows the GF diel fit uses
     ) %>%
     reframe(
       .by = c(season, gas),
@@ -212,7 +215,7 @@ DIEL_curve_diagnostics <- bind_rows(lapply(site.list, function(site_name) {
     )
   
   curves <- ENSEMBLE_DIELS %>%
-    filter(site == site_name) %>%
+    filter(site == site_name, is.finite(FG)) %>%   # GF curve (EC-only seasons are not GF curves)
     distinct(site, season, gas) %>%
     mutate(curve_present = TRUE)
   
@@ -231,7 +234,7 @@ DIEL_curve_diagnostics <- bind_rows(lapply(site.list, function(site_name) {
         curve_present ~ "diel curve present",
         ensemble_rows == 0 ~ "no ensemble rows after RSHP/AA_AW filtering",
         complete_rows == 0 ~ "no complete FG_ENSEMBLE and EC_mean rows",
-        complete_rows <= 36 ~ "<=36 valid half-hours for seasonal loess fit",
+        complete_rows <= 36 ~ "<= 36 half-hours with both GF and EC (the GF loess fit needs > 36)",
         TRUE ~ "diel fit failed unexpectedly"
       )
     )
@@ -343,6 +346,7 @@ ENSEMBLE_DIELS_IGBP  %>%  ggplot(aes(x = FG , y = EC, col=gas))+
 
 
 ecoplot <- ENSEMBLE_DIELS %>% rename(Site = site)  %>% left_join(metadata.igbp, by="Site") %>% 
+  filter(is.finite(FG), is.finite(EC)) %>%   # seasons with both a GF and an EC curve (an EC-only season used to plot GF = 0)
   reframe(.by=c(Site, gas, EcoType, season),
           FG = sum(FG, na.rm=T),
           FG.SE = sum(FG.SE,na.rm=T),

@@ -17,7 +17,7 @@ library(data.table)
 library(tidyverse)
 library(ggpubr)
 
-if (!exists("run.tag"))   run.tag <- "_AA_AW_2021_2026"
+if (!exists("run.tag"))   run.tag <- "_AA_AW_2021_2026_v3b"
 if (!exists("despike.k")) despike.k <- 6
 if (!exists("localdir"))  localdir <- "/Volumes/MaloneLab/Research/FluxGradient"
 if (!exists("DirRepo.eval")) DirRepo.eval <- "/Users/sm3466/Library/CloudStorage/Dropbox-YSE/Sparkle Malone/Research/FluxGradient/lterwg-flux-gradient-eval"
